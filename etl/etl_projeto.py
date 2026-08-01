@@ -33,7 +33,11 @@ def numero_br(valor):
     """Converte '1.234,56' -> 1234.56"""
     if pd.isna(valor) or str(valor).strip() in ["..", "...", "-", "X", ""]:
         return None
-    txt = str(valor).replace(".", "").replace(",", ".")
+    
+    txt = str(valor).strip()
+    txt = txt.replace(".", "")
+    txt = txt.replace(",", ".")
+
     try:
         return float(txt)
     except:
@@ -97,7 +101,7 @@ soja["rank_produtividade"] = soja["rendimento_kg_ha"].rank(ascending=False, meth
 cols_soja = ["municipio", "uf", "rendimento_kg_ha", "rank_produtividade",
              "area_plantada_ha", "area_colhida_ha", "qtd_produzida_ton",
              "valor_producao_mil_reais", "chave"]
-soja[cols_soja].to_csv(TRAT / "soja_tratada.csv", index=False, encoding="utf-8-sig")
+soja[cols_soja].to_csv(TRAT / "soja_tratada.csv", index=False, encoding="utf-8-sig", sep=";", decimal=",")
 
 print(f"  ✓ {len(soja)} municípios com dados de soja")
 lider = soja.loc[soja["rendimento_kg_ha"].idxmax()]
@@ -115,8 +119,15 @@ if not arq_inmet:
     exit(1)
 
 inmet = pd.read_csv(
-    arq_inmet[0], sep=";", skiprows=8, encoding="latin-1", decimal=",",
+    arq_inmet[0], sep=";", skiprows=8, encoding="utf-8", decimal=",",
 )
+
+inmet.rename(columns={
+    inmet.columns[2]: "chuva_mm",  
+    inmet.columns[7]: "temp_c",    
+}, inplace=True)    
+
+inmet = inmet.drop(columns=["Unnamed: 19"])
 
 # Renomeia colunas de interesse
 col_mapping = {
@@ -149,7 +160,7 @@ nomes_meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
 clima_mensal["mes_nome"] = clima_mensal["mes"].apply(lambda m: nomes_meses[m - 1])
 clima_mensal["municipio"] = "Barra"
 clima_mensal["uf"] = "BA"
-clima_mensal.to_csv(TRAT / "clima_barra_mensal.csv", index=False, encoding="utf-8-sig")
+clima_mensal.to_csv(TRAT / "clima_barra_mensal.csv", index=False, encoding="utf-8-sig", sep=";", decimal=",")
 
 # Barra anual para integrar
 clima_barra = pd.DataFrame([{
@@ -200,7 +211,7 @@ ana["chave"] = ana.apply(lambda r: chave_municipio(r["municipio"], r["uf"]), axi
 
 # Salva tratada
 cols_ana = ["chave", "area_irrigada_ha", "grupo_irrigacao", "sistema_irrigacao"]
-ana[cols_ana].to_csv(TRAT / "irrigacao_tratada.csv", index=False, encoding="utf-8-sig")
+ana[cols_ana].to_csv(TRAT / "irrigacao_tratada.csv", index=False, encoding="utf-8-sig", sep=";", decimal=",")
 
 mediana_irrig = ana["area_irrigada_ha"].median()
 print(f"  ✓ {len(ana)} municípios com dados de irrigação")
@@ -226,7 +237,7 @@ final = final.sort_values("rendimento_kg_ha", ascending=False)
 final = final.drop(columns=["chave"])
 
 # Salva final
-final.to_csv(TRAT / "base_integrada_final.csv", index=False, encoding="utf-8-sig")
+final.to_csv(TRAT / "base_integrada_final.csv", index=False, encoding="utf-8-sig",sep=";", decimal=",")
 
 n_pareados = final["area_irrigada_ha"].notna().sum()
 pct_pareados = 100 * n_pareados / len(final)
