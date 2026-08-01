@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-etl_projeto.py - VERSÃO CORRIGIDA E SIMPLIFICADA
+etl_projeto.py - 
 ====================================================================
 ETL COMPLETO - Projeto Final FT3 Grupo 2
 Lê, trata e INTEGRA as três bases: SOJA + CLIMA + IRRIGAÇÃO
@@ -9,7 +9,7 @@ COMO RODAR (a partir da RAIZ do projeto):
     python etl/etl_projeto.py
 
 PRÉ-REQUISITOS:
-    pip install pandas openpyxl
+    pip install pandas e openpyxl
 ====================================================================
 """
 
@@ -28,7 +28,7 @@ print("  ETL - Produtividade de soja por município")
 print("=" * 70 + "\n")
 
 
-# Função para converter números brasileiros
+# Função para converter números com " , " para " . "
 def numero_br(valor):
     """Converte '1.234,56' -> 1234.56"""
     if pd.isna(valor) or str(valor).strip() in ["..", "...", "-", "X", ""]:
@@ -167,7 +167,7 @@ print(f"    (referência: soja precisa de 450-800 mm por ciclo)\n")
 
 
 # ====================================================================
-# 3) IRRIGAÇÃO (ANA Atlas 2021)
+# 3) IRRIGAÇÃO (AGÊNCIA NACIONAL DE ÁGUAS (ANA) Atlas 2021)
 # ====================================================================
 print("[3/3] Lendo e tratando IRRIGAÇÃO (ANA)...")
 
@@ -222,7 +222,7 @@ final["irrigacao_acima_mediana"] = final["area_irrigada_ha"] > mediana_irrig
 # Ordena por produtividade
 final = final.sort_values("rendimento_kg_ha", ascending=False)
 
-# Remove a chave (era só técnica)
+# Remove a chave (evitar poluição visual no power bi)
 final = final.drop(columns=["chave"])
 
 # Salva final
@@ -257,5 +257,5 @@ print("\nArquivos gerados em bases_tratadas/:")
 print("  • soja_tratada.csv")
 print("  • clima_barra_mensal.csv")
 print("  • irrigacao_tratada.csv")
-print("  • base_integrada_final.csv  ← ABRA ISTO NO POWER BI")
+print("  • base_integrada_final.csv")
 print()
