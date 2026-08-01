@@ -63,7 +63,6 @@ https://www.google.com/maps/place/Barra+-+BA/@-11.0821826,-43.9819887,9z/data=!3
 irrigação localizada
 https://cenva.com.br/blog/agricultura-e-irrigacao/sistema-de-irrigacao-localizada/
 
-
 **irrigação localizada**
 https://cenva.com.br/blog/agricultura-e-irrigacao/sistema-de-irrigacao-localizada/
 
